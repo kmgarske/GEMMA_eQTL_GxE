@@ -1,3 +1,4 @@
+name: gemma_gxe
 channels:
   - conda-forge
   - bioconda
