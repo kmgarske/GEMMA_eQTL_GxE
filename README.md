@@ -1,4 +1,4 @@
-# GEMMA_GxE_easy
+# Use the GEMMA software to run an eQTL analysis
 
 A Snakemake workflow for running cis-eQTL analysis with Gene x Environment (GxE) interactions using GEMMA's linear mixed model framework with leave-one-chromosome-out (LOCO) kinship matrices.
 
@@ -254,5 +254,8 @@ LOCO GRM computation can be memory-intensive. If jobs fail, consider:
 
 ## Citation
 
-If you use this pipeline, please cite:
-- Zhou X, Stephens M. Genome-wide efficient mixed-model analysis for association studies. *Nature Genetics*. 2012;44(7):821-824.
+If you use this pipeline, please cite GEMMA:
+
+> Zhou X, Stephens M. Genome-wide efficient mixed-model analysis for association studies. *Nature Genetics*. 2012;44(7):821–824.
+
+See the [GEMMA GitHub repository](https://github.com/genetics-statistics/GEMMA) for the latest citation information.
