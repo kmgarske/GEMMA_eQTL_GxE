@@ -1,0 +1,68 @@
+from snakemake.utils import min_version
+from snakemake.exceptions import WorkflowError
+from pathlib import Path
+
+min_version("8.0")
+
+configfile: "/Genomics/ayroleslab2/kristina/GEMMA_GxE_easy/config/config.yaml"
+
+
+def _read_gene_ids(expr_path):
+    path = Path(expr_path)
+    genes = []
+    seen = set()
+
+    if not path.exists():
+        return genes
+
+    with path.open() as handle:
+        handle.readline()  # skip header
+        for line in handle:
+            gene_id = line.split("\t", 1)[0].strip()
+            if not gene_id or gene_id in seen:
+                continue
+            genes.append(gene_id)
+            seen.add(gene_id)
+    return genes
+
+
+def _resolve_gene_list():
+    subset = config.get("gene_subset")
+    if subset:
+        return list(dict.fromkeys(subset))
+    return _read_gene_ids(config["RNAseqData"])
+
+
+GENES = _resolve_gene_list()
+chromosomes = [str(c) for c in range(1,23)]
+
+
+def _require_gene_list():
+    if not GENES:
+        raise WorkflowError(
+            "No genes available. Ensure config['RNAseqData'] or config['gene_subset'] define genes."
+        )
+
+
+_require_gene_list()
+
+wildcard_constraints:
+    gene = "[^/]+"
+
+
+ASSOC_TARGETS = [f"results/{gene}/{gene}.assoc.txt" for gene in GENES]
+INTERACTION_TARGETS = [f"results/{gene}/{gene}_interaction.assoc.txt" for gene in GENES]
+
+
+rule all:
+    input:
+        ASSOC_TARGETS,
+        INTERACTION_TARGETS,
+        "results/mainEffect_topSNPs.tsv",
+        "results/interaction_topSNPs.tsv"
+
+
+include: "rules/getOverlap.smk"
+include: "rules/getAnalysisFiles.smk"
+include: "rules/eQTLanalysis.smk"
+include: "rules/consolidate_topHits.smk"

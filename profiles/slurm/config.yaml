@@ -1,0 +1,30 @@
+executor: slurm
+use-conda: true
+jobs: 1000
+latency-wait: 100
+retries: 2
+
+default-resources:
+  - mem_mb=4000
+  - mem_mb_per_cpu=4000
+  - runtime=30
+  - threads=1
+
+set-resources:
+  convert_to_plink:
+    mem_mb: 16000
+    mem_mb_per_cpu: 16000
+  get_geno_PCs:
+    mem_mb: 16000
+    mem_mb_per_cpu: 16000
+  get_LOCO_GRMs:
+    mem_mb: 16000
+    mem_mb_per_cpu: 16000
+    runtime: 60
+  run_gene_gemma_batch:
+    mem_mb: 8000
+    mem_mb_per_cpu: 0
+    runtime: 240
+
+group-components:
+  - gene_batch=8
