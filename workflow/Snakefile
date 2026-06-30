@@ -4,7 +4,7 @@ from pathlib import Path
 
 min_version("8.0")
 
-configfile: "/Genomics/ayroleslab2/kristina/GEMMA_GxE_easy/config/config.yaml"
+configfile: "path/to/config.yaml"
 
 
 def _read_gene_ids(expr_path):
