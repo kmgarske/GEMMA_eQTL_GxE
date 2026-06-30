@@ -1,4 +1,4 @@
-# Use the GEMMA software to run an eQTL analysis
+# Use the GEMMA software to run a GxE eQTL analysis
 
 A Snakemake workflow for running cis-eQTL analysis with Gene x Environment (GxE) interactions using GEMMA's linear mixed model framework with leave-one-chromosome-out (LOCO) kinship matrices.
 
