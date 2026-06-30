@@ -2,13 +2,13 @@
 # Variables you need to change
 ##############################
 
-inputBfile: "/Genomics/ayroleslab2/shared/TurkanaPBMC_bulkExp/eQTL/IMPUTE5_out_raw" # path and plink prefix (bfile) to genotype files
-RNAseqData: "/Genomics/ayroleslab2/shared/TurkanaPBMC_bulkExp/eQTL/corrCPMs_age_sex_techFact_CTP_allGenes.tsv" # path to normalized RNA-seq expression data (see README for format)
-RNAmetadata: "/Genomics/ayroleslab2/shared/TurkanaPBMC_bulkExp/eQTL/RNAmetadata.csv" # path to RNA-seq metadata (see README for format)
+inputBfile: "" # path and plink prefix (bfile) to genotype files
+RNAseqData: "" # path to normalized RNA-seq expression data (see README for format)
+RNAmetadata: "" # path to RNA-seq metadata (see README for format)
 genoGenome: "GRCh38" # name of genome that genotype files map to
 RNAgenome: "GRCh38" # name of genome that RNA-seq was mapped to
-refFasta: "/Genomics/ayroleslab2/kristina/GRCh38/Homo_sapiens.GRCh38.dna.primary_assembly.fa" # FASTA file for the reference genome of your genotypes/RNAseq
-geneLoc: "/Genomics/ayroleslab2/shared/TurkanaPBMC_bulkExp/eQTL/geneLoc_GRCh38.bed" # path to the gene location BED file (see README for format)
+refFasta: "" # FASTA file for the reference genome of your genotypes/RNAseq
+geneLoc: "" # path to the gene location BED file (see README for format)
 
 
 
