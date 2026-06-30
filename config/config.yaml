@@ -5,22 +5,28 @@
 inputBfile: "" # path and plink prefix (bfile) to genotype files
 RNAseqData: "" # path to normalized RNA-seq expression data (see README for format)
 RNAmetadata: "" # path to RNA-seq metadata (see README for format)
-genoGenome: "GRCh38" # name of genome that genotype files map to
-RNAgenome: "GRCh38" # name of genome that RNA-seq was mapped to
-refFasta: "" # FASTA file for the reference genome of your genotypes/RNAseq
 geneLoc: "" # path to the gene location BED file (see README for format)
-
-
-
 
 ##############################
 # Variables you *might* need to change
 ##############################
 
 # number of genotype PCs you want to include as covariates in the analysis
-GENO_PCnum: 5 
+GENO_PCnum: 5
 
 # plink filtering parameters for final genotype files
 MAF: 0.05 # the minor allele frequency threshold for your analysis
 geno: 0.5 # the missingness allowed for genotypes
 mind: 0.95 # the minimum genotype call rate for individuals
+
+##############################
+# Optional
+##############################
+
+# restrict the analysis to a subset of genes (leave unset to use all genes in RNAseqData)
+# gene_subset:
+#   - ENSG00000000419
+#   - ENSG00000000457
+
+# path to a custom GEMMA executable (leave unset to use the gemma on PATH / in the conda env)
+# GEMMApath: ""
