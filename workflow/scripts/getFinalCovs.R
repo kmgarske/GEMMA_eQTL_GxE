@@ -6,7 +6,7 @@ library(tidyverse)
 PCnum <- snakemake@params[["genoPCnum"]]
 finalCol <- PCnum + 2
 genoPCs <- read.table( snakemake@input[["genoPCs"]], sep = " ", header = F)
-genoPCs <- genoPCs[ , 3:finalCol] # first two columns are FID and IID
+genoPCs <- cbind( 1, genoPCs[ , 3:finalCol]) # first two columns are FID and IID
 
 # read in the RNA-seq metadata with the remaining covariates
 RNAmeta <- read.csv( snakemake@input[["finalMeta"]], header = T)
