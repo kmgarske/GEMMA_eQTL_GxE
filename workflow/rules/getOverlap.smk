@@ -124,7 +124,7 @@ rule convert_to_plink:
         r"""
         set -euo pipefail
         plink2 --pfile {params.pfile} --keep {input.keepFile} --no-psam-pheno --geno {params.geno} dosage --mind {params.mind} dosage --maf {params.MAF} --make-pgen --threads {threads} --memory {params.plinkMem} --out results/final_geno
-        plink2 --pfile results/final_geno {params.highLDexclude} --indep-pairwise 50 5 0.2 --threads {threads} --memory {params.plinkMem} --out results/final_geno_prune
+        plink2 --pfile results/final_geno {params.highLDexclude} --indep-pairwise 1000kb 0.2 --threads {threads} --memory {params.plinkMem} --out results/final_geno_prune
         plink2 --pfile results/final_geno --extract results/final_geno_prune.prune.in --make-pgen --threads {threads} --memory {params.plinkMem} --out results/final_geno_pruned
         """
 
