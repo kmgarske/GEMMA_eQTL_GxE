@@ -1,0 +1,3 @@
+# patched GEMMA build (source, objects and binary) from workflow/scripts/build_patched_gemma.sh
+tools/
+.snakemake/

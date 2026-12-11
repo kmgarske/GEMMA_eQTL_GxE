@@ -2,14 +2,23 @@
 
 library(tidyverse)
 
-# read in the genotyped samples
-geno <- read.table( snakemake@input[["genoIDs"]], sep = " ", header = F)
+# read in the genotyped samples from the plink2 .psam (header line starts with #FID or #IID;
+# the pfile may have no FID column, so pick the IID column by name)
+psamHeader <- sub( "^#", "", strsplit( readLines( snakemake@input[["genoIDs"]], n = 1), "\t")[[1]])
+geno <- read.table( snakemake@input[["genoIDs"]], sep = "\t", header = F, comment.char = "", skip = 1,
+                    col.names = psamHeader, colClasses = "character")
+genoIDs <- geno$IID
 
 # read in the gene expression data
 exp <- read.table( snakemake@input[["exp"]], sep = "\t", header = T, check.names = F)
 
 # read in the metadata
-metaDat <- read.csv( snakemake@input[["RNAmeta"]], header = T) %>% filter( sampleID %in% geno$V1) %>% arrange( match( sampleID, geno$V1))
+metaDat <- read.csv( snakemake@input[["RNAmeta"]], header = T) %>% filter( sampleID %in% genoIDs) %>% arrange( match( sampleID, genoIDs))
+
+# every genotyped sample must have expression data, since GEMMA reads phenotypes in .psam order
+if ( !identical( metaDat$sampleID, genoIDs)) {
+    stop( "Samples in the final genotype file and the RNA metadata don't match one-to-one")
+}
 
 # put the expression data into the same order
 exp <- exp[ , metaDat$sampleID]

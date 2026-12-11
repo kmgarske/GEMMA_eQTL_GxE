@@ -1,30 +1,38 @@
 executor: slurm
 use-conda: true
 jobs: 1000
+# The slurm plugin calls sbatch once per job (a gene_batch group counts as one). If your
+# cluster limits how fast you can submit, cap the rate here (a sliding window over submissions).
+# max-jobs-per-timespan: "15/10m"
 latency-wait: 100
-retries: 2
+retries: 1   # a group retry reruns all genes in the batch
 
 default-resources:
-  - mem_mb=4000
-  - mem_mb_per_cpu=4000
+  # set these for your cluster (or leave out to use your slurm defaults)
+  # - slurm_partition="your_partition"
+  # - slurm_account="your_account"
   - runtime=30
-  - threads=1
+  - cpus_per_task=1
+  - mem_mb=8000
 
 set-resources:
   convert_to_plink:
     mem_mb: 16000
-    mem_mb_per_cpu: 16000
+    cpus_per_task: 2
   get_geno_PCs:
     mem_mb: 16000
-    mem_mb_per_cpu: 16000
+    cpus_per_task: 2
   get_LOCO_GRMs:
     mem_mb: 16000
-    mem_mb_per_cpu: 16000
+    cpus_per_task: 2
     runtime: 60
   run_gene_gemma_batch:
-    mem_mb: 8000
-    mem_mb_per_cpu: 0
-    runtime: 240
+    mem_mb: 8000   # per gene; peak ~1.4 GB in dosage mode and ~4 GB in hardcall mode (~500 samples, 7.5M SNPs)
+    cpus_per_task: 1
+    runtime: 6     # per gene, ~3x the measured ~2 core-min/gene (~500 samples)
 
+# A group of N genes is one sbatch. Genes run --cores at a time, so the batch asks for:
+# cpus = --cores, mem = --cores x mem_mb, time = ceil(N / --cores) x runtime.
+# With --cores 2: 100 genes -> -t 300, 2 cpus, 16 GB; 14,000 genes -> 140 sbatch calls.
 group-components:
-  - gene_batch=8
+  - gene_batch=100

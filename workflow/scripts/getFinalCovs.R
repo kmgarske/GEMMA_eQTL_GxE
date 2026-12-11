@@ -2,14 +2,20 @@
 
 library(tidyverse)
 
-# read in the genotype PCs
+# read in the genotype PCs (plink2 .eigenvec: header "#FID IID PC1 ..." or "#IID PC1 ...")
 PCnum <- snakemake@params[["genoPCnum"]]
-finalCol <- PCnum + 2
-genoPCs <- read.table( snakemake@input[["genoPCs"]], sep = " ", header = F)
-genoPCs <- cbind( 1, genoPCs[ , 3:finalCol]) # first two columns are FID and IID
+eigenvec <- read.table( snakemake@input[["genoPCs"]], sep = "\t", header = T, comment.char = "", check.names = F)
+colnames( eigenvec) <- sub( "^#", "", colnames( eigenvec))
+genoPCs <- eigenvec[ , paste0( "PC", seq_len( PCnum))]
+genoPCs <- cbind( 1, genoPCs)
 
 # read in the RNA-seq metadata with the remaining covariates
 RNAmeta <- read.csv( snakemake@input[["finalMeta"]], header = T)
+
+# rows of every GEMMA input must be in genotype-file order
+if ( !identical( as.character( eigenvec$IID), as.character( RNAmeta$sampleID))) {
+    stop( "Sample order differs between the genotype PCs and the RNA metadata")
+}
 
 # add the additional covariates to the PCs
 nCov <- ncol( RNAmeta) - 2 # sampleID and env
