@@ -10,8 +10,9 @@ dependencies:
       - snakemake-executor-plugin-slurm
   - r-base>=4.3.3
   - r-tidyverse>=2.0.0
-  - plink>=1.90b7.7
   - plink2>=2.0.0a.6.9
+  - gsl                # headers/libs for building the patched GEMMA
+  - openblas
   - gatk4>=4.5.0.0
   - gemma>=0.98.3
   - bedtools>=2.31.1

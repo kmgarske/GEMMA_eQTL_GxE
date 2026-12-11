@@ -1,0 +1,49 @@
+# Run the whole workflow inside ONE whole cluster node: submit the Snakemake controller itself
+# as a single exclusive-node job and use this profile instead of profiles/slurm.
+#
+# Why: per-gene GEMMA is single-threaded and short, so on clusters that bill whole nodes (or
+# where many small sbatch jobs are slow or rate-limited) it is cheaper to fill one node's cores.
+# The slurm plugin can't do that (inside a group job it runs genes one at a time), so here
+# there is no cluster executor at all: Snakemake's local executor runs up to --cores genes at
+# once, one core each.
+#
+# group: "gene_batch" is ignored in local mode, so a failed gene is deleted and retried alone;
+# the other genes keep their outputs and keep running. A node job that hits its time limit can
+# simply be resubmitted: rerun-incomplete redoes only the genes that were mid-run.
+#
+# The job script must:
+#   - pass --cores $SLURM_CPUS_ON_NODE. Left out of this profile on purpose, so that running
+#     it by accident on a login node fails instead of using the login node's cores.
+#   - export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1: on a whole node OpenBLAS would otherwise
+#     start one thread per core inside every GEMMA.
+#   - (if your home directory is small) export XDG_CACHE_HOME to somewhere with space:
+#     Snakemake writes its source cache to ~/.cache.
+
+use-conda: true
+conda-frontend: conda
+keep-going: true
+rerun-incomplete: true
+latency-wait: 60
+retries: 1   # local retry reruns only the failed gene, not a whole batch
+
+# Memory is what limits how many genes run at once. Set this to the node's RAM minus
+# headroom for the controller and the OS (here: a ~95 GB node).
+resources:
+  - mem_mb=88000
+
+default-resources:
+  - mem_mb=2000
+
+set-resources:
+  convert_to_plink:
+    mem_mb: 16000
+  get_geno_PCs:
+    mem_mb: 16000
+  get_LOCO_GRMs:
+    mem_mb: 16000
+  run_gene_gemma_batch:
+    # Sized for dosage mode: peak 1.0-1.4 GB per gene (~500 samples), so 88000 / 1800 = 48
+    # genes fit at once. NOT enough for hardcall mode: GEMMA parses the full .bim for every
+    # gene (peak ~4 GB with 7.5M SNPs); for a hardcall run pass
+    # --set-resources run_gene_gemma_batch:mem_mb=4500
+    mem_mb: 1800

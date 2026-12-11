@@ -2,10 +2,21 @@
 # Variables you need to change
 ##############################
 
-inputBfile: "" # path and plink prefix (bfile) to genotype files
+inputPfile: "" # path and plink2 prefix (pfile: .pgen/.pvar/.psam) to genotype files
 RNAseqData: "" # path to normalized RNA-seq expression data (see README for format)
 RNAmetadata: "" # path to RNA-seq metadata (see README for format)
 geneLoc: "" # path to the gene location BED file (see README for format)
+
+# genotypes GEMMA tests: "dosage" (ALT allele dosages from the pgen, BIMBAM format)
+# or "hardcall" (hard calls exported to a PLINK bed at hardCallThreshold)
+genotypeMode: "dosage"
+
+# GEMMA binary for the per-gene association runs. Dosage mode needs the patched build
+# (GEMMA 0.98.5 crashes on BIMBAM + -gxe); build it once with
+#   bash workflow/scripts/build_patched_gemma.sh
+# and set this to tools/gemma-0.98.5-gxefix/bin/gemma (full path).
+# Leave empty to use the conda gemma (hardcall mode only).
+GEMMApath: ""
 
 ##############################
 # Variables you *might* need to change
@@ -14,10 +25,19 @@ geneLoc: "" # path to the gene location BED file (see README for format)
 # number of genotype PCs you want to include as covariates in the analysis
 GENO_PCnum: 5
 
-# plink filtering parameters for final genotype files
+# plink2 filtering parameters for final genotype files
 MAF: 0.05 # the minor allele frequency threshold for your analysis
-geno: 0.5 # the missingness allowed for genotypes
-mind: 0.95 # the minimum genotype call rate for individuals
+geno: 0.05 # the maximum missingness allowed per variant (dosage-aware: a dosage without a hard call counts as present)
+mind: 0.05 # the maximum missingness allowed per individual (dosage-aware)
+
+# BED (0-based) of long-range high-LD regions excluded before LD pruning, PCA and GRM
+# calculation (not from the association tests). Leave empty to skip.
+highLDregions: ""
+
+# plink2 --hard-call-threshold used whenever dosages are turned into a PLINK bed
+# (hardcall-mode association genotypes, and the LD-pruned SNPs for the LOCO GRMs in both modes).
+# Genotypes further than this from an integer dosage are set to missing; max 0.4999.
+hardCallThreshold: 0.1
 
 ##############################
 # Optional
@@ -28,5 +48,6 @@ mind: 0.95 # the minimum genotype call rate for individuals
 #   - ENSG00000000419
 #   - ENSG00000000457
 
-# path to a custom GEMMA executable (leave unset to use the gemma on PATH / in the conda env)
-# GEMMApath: ""
+# run directory of a `snakemake shared_geno` build whose genotype-derived files this run
+# reuses instead of building its own (see README, "Several runs on the same genotypes")
+# sharedGenoDir: ""
