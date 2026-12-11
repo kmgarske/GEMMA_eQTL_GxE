@@ -2,7 +2,7 @@
 
 A Snakemake workflow for running cis-eQTL analysis with Gene x Environment (GxE) interactions using GEMMA's linear mixed model framework with leave-one-chromosome-out (LOCO) kinship matrices.
 
-Note this runs two separate models - one specifying the gxe flag to extract the GxE SNP effect and one standard linear model (with the environment covariate*) to extract the main effect of the SNP on gene expression. See [this Github repo]() if you want to extract the effects from the same exact model (i.e., main effect of SNP on gene expression *with* the GxE covariate included in the model) - note this will create millions of jobs because each GxE covariate for each SNP needs to be included in the model to extract the main effect of the SNP on gene expression.
+Note this runs two separate models - one specifying the gxe flag to extract the GxE SNP effect and one standard linear model (with the environment covariate*) to extract the main effect of the SNP on gene expression. If you want to extract the effects from the same exact model (i.e., main effect of SNP on gene expression *with* the GxE covariate included in the model, you need to provide the GxE covariate in the covariate file in the GEMMA run, which means a per-SNP run, which will add up to many many runs. One suggestion is to only do this for a follow-up analysis on top/candidate SNPs of interest. 
 
 ## Overview
 
